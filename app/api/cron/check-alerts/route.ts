@@ -8,7 +8,9 @@ export const dynamic = 'force-dynamic'
 export async function GET(request: Request) {
   const authHeader = request.headers.get('authorization')
   
-  if (authHeader !== `Bearer ${process.env.CRON_SECRET}`) {
+  // Sem CRON_SECRET configurado a rota fica fechada (evita aceitar "Bearer undefined")
+  const secret = process.env.CRON_SECRET
+  if (!secret || authHeader !== `Bearer ${secret}`) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
 
@@ -54,7 +56,7 @@ export async function GET(request: Request) {
       timestamp: new Date().toISOString(),
       pendingCount: pendingInstallments?.length || 0,
       usersToAlert: usersToAlert?.length || 0,
-      installments: pendingInstallments
+      // Não retornar dados financeiros detalhados na resposta
     })
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : 'Erro desconhecido'
@@ -62,7 +64,7 @@ export async function GET(request: Request) {
     
     return NextResponse.json({
       success: false,
-      error: errorMessage
+      error: 'Falha na rotina de alertas'
     }, { status: 500 })
   }
 }

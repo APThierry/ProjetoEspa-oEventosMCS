@@ -182,7 +182,15 @@ export const formatCurrency = (value: number): string => {
   }).format(value)
 }
 
+// Converte texto monetário brasileiro ("R$ 1.234,56") em número.
+// Correção: antes "1.234,56" virava 1.234 (o ponto de milhar era tratado como decimal).
 export const parseCurrency = (value: string): number => {
-  const cleaned = value.replace(/[^\d,.-]/g, '').replace(',', '.')
-  return parseFloat(cleaned) || 0
+  let cleaned = String(value ?? '').replace(/[^\d,.-]/g, '')
+  if (cleaned.includes(',')) {
+    cleaned = cleaned.replace(/\./g, '').replace(',', '.')
+  } else if (/^-?\d{1,3}(\.\d{3})+$/.test(cleaned)) {
+    cleaned = cleaned.replace(/\./g, '') // "1.234" sem vírgula = milhar
+  }
+  const n = parseFloat(cleaned)
+  return Number.isFinite(n) ? Math.round(n * 100) / 100 : 0
 }
