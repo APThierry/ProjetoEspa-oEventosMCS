@@ -7,7 +7,7 @@ Next.js 14 (App Router) · React 18 · TypeScript · Tailwind + shadcn/ui · Sup
 
 ## Comandos
 - `npm run dev` · `npx tsc --noEmit` · `npm run build`
-- Lint ainda não configurado; sem testes automatizados (ver `docs/PLANO_DE_IMPLEMENTACAO.md`).
+- `npm test` (Vitest). Lint ainda não configurado.
 
 ## Convenções
 - Constantes/labels centralizadas em `lib/constants.ts`; tipos em `lib/types.ts`. Não alterar identificadores (`CEV_502`, `FPP_501`, `PRE_RESERVA`, `PAGO`/`NAO_PAGO`, categorias).

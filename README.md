@@ -31,7 +31,7 @@ npm ci
 cp .env.example .env.local   # preencha os valores
 npm run dev                  # http://localhost:3000
 ```
-Verificações: `npx tsc --noEmit` e `npm run build`.
+Verificações: `npm test`, `npx tsc --noEmit` e `npm run build`.
 
 ## Variáveis de ambiente
 Ver `.env.example`. Obrigatórias: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `CRON_SECRET`. E-mail: `AZURE_TENANT_ID`, `AZURE_CLIENT_ID`, `AZURE_CLIENT_SECRET`, `EMAIL_FROM`. WhatsApp é opcional.
@@ -44,6 +44,13 @@ Ver `.env.example`. Obrigatórias: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPA
 ## Vercel
 - Região `gru1`; cron diário `0 11 * * *` (08:00 de Brasília) em `/api/cron/check-alerts`, autenticado por `CRON_SECRET`.
 - Cadastre as variáveis em Preview e Production. Teste em Preview antes de promover para produção.
+
+## Alertas por e-mail
+- O cron diário envia **um e-mail por destinatário** com as parcelas não pagas vencidas e as que vencem nos próximos 10 dias.
+- Destinatários: ADMIN e EDITOR com "receber alertas" ativo e e-mail de notificação preenchido.
+- Sem repetição: parcela a vencer é avisada uma vez; vencida é lembrada a cada 7 dias (controle por `alert_logs`).
+- **Envio real só com `ALERTS_ENABLED=true`.** Sem isso a rota roda em simulação e só retorna os totais.
+- Teste manual: `curl -H "Authorization: Bearer $CRON_SECRET" https://SEU-DOMINIO/api/cron/check-alerts`
 
 ## Perfis de acesso
 | | ADMIN | EDITOR | VISUALIZADOR |

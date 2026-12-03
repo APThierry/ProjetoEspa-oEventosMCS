@@ -14,14 +14,16 @@
 | Valores monetários | Concluído (`parseCurrency`) |
 | Despesas / importação Excel | Em andamento |
 | Dashboard / Relatórios / Exportações | Necessita de validação |
-| Alertas por e-mail | Pendente (cron não envia) |
+| Alertas por e-mail | Implementado e testado em simulação com dados reais (03/12/2026). Envio real desligado até `ALERTS_ENABLED=true` na Vercel |
 | Auditoria | Pendente |
-| Testes | Pendente (sem framework) |
+| Testes | Vitest configurado (`npm test`): 13 testes de datas, alertas e moeda |
 | Build | Concluído (`npm run build` OK em 03/12/2026) |
 | Documentação | Em andamento |
 | Preparação para deploy | Pendente |
 
 ## Decisões
+- Alertas: um e-mail diário por destinatário (ADMIN/EDITOR com "receber alertas"). Parcela a vencer (até 10 dias) avisada uma vez; vencida reavisada a cada 7 dias; até 3 tentativas em caso de falha.
+- Middleware não intercepta mais `/api/cron` (antes redirecionava para /login, então o cron nunca rodava).
 - Banco de produção não acessado; nenhuma migration aplicada.
 - `eventos/id` não renomeada para `[id]` porque usa campos antigos (`is_paid`, `MARKETING`).
 - `components.py` mantido até confirmação.
