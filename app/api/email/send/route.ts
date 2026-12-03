@@ -1,6 +1,7 @@
 // app/api/email/send/route.ts
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
+import { requireRole, escapeHtml } from '@/lib/auth/require-role';
 import { sendEmail } from '@/lib/email';
 
 // Tipos de e-mail suportados
@@ -16,18 +17,24 @@ interface SendEmailRequest {
 export async function POST(request: NextRequest) {
   try {
     // Verificar autenticação
+    // Somente ADMIN pode disparar e-mails manualmente (evita uso da API como serviço de envio aberto)
+    const auth = await requireRole(['ADMIN']);
+    if (!auth.ok) return auth.response;
     const supabase = await createClient();
-    const { data: { user }, error: authError } = await supabase.auth.getUser();
-    
-    if (authError || !user) {
-      return NextResponse.json(
-        { error: 'Não autorizado' },
-        { status: 401 }
-      );
-    }
+    const user = { id: auth.userId };
 
     const body: SendEmailRequest = await request.json();
-    const { type, to, cc, data } = body;
+    const { type, to, cc } = body;
+    // Escapa todos os valores antes de interpolar no HTML (proteção contra injeção de HTML)
+    const data = Object.fromEntries(
+      Object.entries(body.data || {}).map(([k, v]) => [k, escapeHtml(v)])
+    );
+
+    const recipients = (Array.isArray(to) ? to : [to]).concat(cc ? (Array.isArray(cc) ? cc : [cc]) : []);
+    const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (recipients.length > 10 || recipients.some((r) => typeof r !== 'string' || !emailRe.test(r))) {
+      return NextResponse.json({ error: 'Destinatários inválidos' }, { status: 400 });
+    }
 
     // Validação básica
     if (!type || !to) {
@@ -51,7 +58,7 @@ export async function POST(request: NextRequest) {
 
     if (!result.success) {
       return NextResponse.json(
-        { error: 'Falha ao enviar e-mail', details: result.error },
+        { error: 'Falha ao enviar e-mail' },
         { status: 500 }
       );
     }
@@ -73,7 +80,7 @@ export async function POST(request: NextRequest) {
   } catch (error: any) {
     console.error('Erro na API de e-mail:', error);
     return NextResponse.json(
-      { error: 'Erro interno do servidor', details: error.message },
+      { error: 'Erro interno do servidor' },
       { status: 500 }
     );
   }

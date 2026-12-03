@@ -29,7 +29,11 @@ export async function POST(request: NextRequest) {
   try {
     const body = await request.json()
     
-    console.log('📱 Webhook WhatsApp recebido:', JSON.stringify(body, null, 2))
+    // Integração desabilitada até configuração oficial; não registrar conteúdo (pode conter dados pessoais)
+    if (!process.env.WHATSAPP_VERIFY_TOKEN) {
+      return NextResponse.json({ error: 'Integração não configurada' }, { status: 503 })
+    }
+    void body
 
     // TODO: Implementar processamento de mensagens
     // Esta funcionalidade será implementada na fase futura

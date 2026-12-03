@@ -1,6 +1,9 @@
 // app/api/expenses/parse-excel/route.ts
 import { NextRequest, NextResponse } from 'next/server';
-import { createClient } from '@/lib/supabase/server';
+import { requireRole } from '@/lib/auth/require-role';
+
+const MAX_FILE_BYTES = 5 * 1024 * 1024; // 5 MB
+const MAX_ROWS = 5000;
 import * as XLSX from 'xlsx';
 
 interface ParsedExpense {
@@ -14,12 +17,9 @@ interface ParsedExpense {
 
 export async function POST(request: NextRequest) {
   try {
-    const supabase = await createClient();
-    const { data: { user }, error: authError } = await supabase.auth.getUser();
-    
-    if (authError || !user) {
-      return NextResponse.json({ error: 'Não autorizado' }, { status: 401 });
-    }
+    // Importação de despesas: apenas ADMIN e EDITOR
+    const auth = await requireRole(['ADMIN', 'EDITOR']);
+    if (!auth.ok) return auth.response;
 
     const formData = await request.formData();
     const file = formData.get('file') as File;
@@ -33,6 +33,10 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ 
         error: 'Apenas arquivos Excel (.xlsx, .xls) são aceitos' 
       }, { status: 400 });
+    }
+
+    if (file.size > MAX_FILE_BYTES) {
+      return NextResponse.json({ error: 'Arquivo muito grande (máximo 5 MB)' }, { status: 400 });
     }
 
     const buffer = Buffer.from(await file.arrayBuffer());
@@ -58,6 +62,10 @@ export async function POST(request: NextRequest) {
       raw: true,
       blankrows: false,
     }) as any[][];
+
+    if (rawData.length > MAX_ROWS) {
+      return NextResponse.json({ error: `Planilha com muitas linhas (máximo ${MAX_ROWS})` }, { status: 400 });
+    }
 
     const fmtData = XLSX.utils.sheet_to_json(worksheet, { 
       header: 1,
@@ -97,8 +105,7 @@ export async function POST(request: NextRequest) {
   } catch (error: any) {
     console.error('Erro:', error);
     return NextResponse.json({ 
-      error: 'Erro ao processar',
-      details: error.message 
+      error: 'Não foi possível processar a planilha'
     }, { status: 500 });
   }
 }
@@ -421,7 +428,7 @@ function parseExcelData(rawRows: any[][], fmtRows: any[][]): ParsedExpense[] {
     
     // ✅ Validação final da data
     const testDate = new Date(dataPagamento + 'T12:00:00Z');
-    if (isNaN(testDate.getTime()) || testDate.getUTCFullYear() < 2020 || testDate.getUTCFullYear() > 2030) {
+    if (isNaN(testDate.getTime()) || testDate.getUTCFullYear() < 2000 || testDate.getUTCFullYear() > 2100) {
       console.log(`❌ ${codigo}: data inválida "${dataPagamento}", usando hoje`);
       const hoje = new Date();
       dataPagamento = `${hoje.getFullYear()}-${String(hoje.getMonth() + 1).padStart(2, '0')}-${String(hoje.getDate()).padStart(2, '0')}`;
@@ -480,7 +487,8 @@ function parseAmount(value: string): number {
   
   const num = parseFloat(cleaned);
   
-  if (isNaN(num) || num > 99999) return 0;
+  // Limite anterior (99.999) descartava despesas legítimas maiores; mantido teto de sanidade
+  if (isNaN(num) || num > 10000000) return 0;
   
   return Math.round(num * 100) / 100;
 }
