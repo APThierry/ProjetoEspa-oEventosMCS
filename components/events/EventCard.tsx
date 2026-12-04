@@ -26,6 +26,7 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
 import { useToast } from '@/components/ui/use-toast'
+import Link from 'next/link'
 import { format, parseISO } from 'date-fns'
 import { ptBR } from 'date-fns/locale'
 import { 
@@ -250,7 +251,11 @@ export function EventCard({ event, onEdit, showDate = false }: EventCardProps) {
             <div className="flex-1 min-w-0">
               {/* Nome e alerta */}
               <div className="flex items-start gap-2 mb-2">
-                <h4 className="font-semibold truncate">{event.name}</h4>
+                <h4 className="font-semibold truncate">
+                  <Link href={`/eventos/${event.id}`} className="hover:underline">
+                    {event.name}
+                  </Link>
+                </h4>
                 {isOverdue && (
                   <AlertCircle className="h-4 w-4 text-red-500 shrink-0" />
                 )}

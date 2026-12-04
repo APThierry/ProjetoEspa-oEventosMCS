@@ -37,6 +37,7 @@ import {
   CheckCircle,
   Clock
 } from 'lucide-react'
+import Link from 'next/link'
 import { format, parseISO } from 'date-fns'
 import { ptBR } from 'date-fns/locale'
 import {
@@ -520,7 +521,11 @@ export default function EventosPage() {
                 <TableBody>
                   {filteredEvents.map((event) => (
                     <TableRow key={event.id}>
-                      <TableCell className="font-medium">{event.name}</TableCell>
+                      <TableCell className="font-medium">
+                        <Link href={`/eventos/${event.id}`} className="hover:underline">
+                          {event.name}
+                        </Link>
+                      </TableCell>
                       <TableCell>{formatDate(event.event_date)}</TableCell>
                       <TableCell>
                         <Badge variant="outline">
@@ -593,7 +598,7 @@ export default function EventosPage() {
               </DialogDescription>
             </DialogHeader>
             <EventForm
-              date={editingEvent ? new Date(editingEvent.event_date) : new Date()}
+              date={editingEvent ? parseISO(editingEvent.event_date) : new Date()}
               event={editingEvent}
               onCancel={() => {
                 setShowCreateModal(false)
