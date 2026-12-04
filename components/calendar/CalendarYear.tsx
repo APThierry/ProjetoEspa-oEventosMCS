@@ -1,10 +1,11 @@
 'use client'
 
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { CalendarMonth } from './CalendarMonth'
 import { EventModal } from '../events/EventModal'
 import { Button } from '@/components/ui/button'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { mergeHolidays } from '@/lib/holidays'
 
 // ✅ ATUALIZADO: Interface completa
 interface EventData {
@@ -87,16 +88,16 @@ export function CalendarYear({ events, holidays }: CalendarYearProps) {
     setExpandedMonth(prev => prev === month ? null : month)
   }
 
-  // Filtrar eventos do ano atual
+  // Filtrar eventos do ano atual (pela string YYYY-MM-DD, sem conversão de fuso)
   const yearEvents = events.filter(event => {
-    const eventYear = new Date(event.event_date).getFullYear()
-    return eventYear === currentYear
+    return event.event_date.slice(0, 4) === String(currentYear)
   })
 
-  // Filtrar feriados do ano atual
-  const yearHolidays = holidays.filter(holiday => {
-    return holiday.year === currentYear
-  })
+  // Feriados do banco + calculados (fixos e móveis) para o ano exibido
+  const yearHolidays = useMemo(
+    () => mergeHolidays(holidays, currentYear),
+    [holidays, currentYear]
+  )
 
   return (
     <div className="space-y-4">

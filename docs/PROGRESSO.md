@@ -7,7 +7,7 @@
 | Revisão de permissões (APIs) | Concluído para APIs existentes |
 | Revisão do Supabase / RLS | Migration 002 aplicada (03/12/2026). Validado: políticas sem "public" e bloqueio de autopromoção a ADMIN. Acesso anônimo bloqueado (testado). Teste por perfil (ADMIN/EDITOR/VISUALIZADOR) aprovado no site local. Concluído |
 | Calendário anual / mensal | Necessita de validação |
-| Feriados | Pendente |
+| Feriados | Calculados em código (`lib/holidays.ts`) para qualquer ano: nacionais, Consciência Negra (desde 2024), Sexta-feira Santa, Carnaval e Corpus Christi (pontos facultativos). Feriados da tabela `holidays` continuam valendo e prevalecem na mesma data. Municipais de Betim/MG: aguardando confirmação. Validado na tela pelo usuário em 04/12/2026 |
 | Cadastro de eventos | Necessita de validação |
 | Página de detalhe do evento | `eventos/[id]` refeita com dados atuais, parcelas, resumo financeiro e histórico. Validada na tela pelo usuário em 04/12/2026 |
 | Parcelas / pagamentos | Necessita de validação |
@@ -16,7 +16,7 @@
 | Dashboard / Relatórios / Exportações | Necessita de validação |
 | Alertas por e-mail | Implementado e testado em simulação com dados reais (03/12/2026). Envio real desligado até `ALERTS_ENABLED=true` na Vercel |
 | Auditoria | Pendente |
-| Testes | Vitest configurado (`npm test`): 18 testes de datas, alertas, moeda e resumo financeiro (`lib/finance.ts`) |
+| Testes | Vitest configurado (`npm test`): 22 testes de datas, alertas, moeda, resumo financeiro (`lib/finance.ts`) e feriados (`lib/holidays.ts`) |
 | Build | Concluído (`npm run build` OK em 03/12/2026) |
 | Documentação | Em andamento |
 | Preparação para deploy | Pendente |
@@ -29,3 +29,5 @@
 - `eventos/id` renomeada para `eventos/[id]` e reescrita sem os campos antigos (`is_paid`, `MARKETING`).
 - `components.py` mantido até confirmação.
 - Provedor de e-mail ativo no código: Microsoft Graph (`AZURE_*`).
+- Feriados não são gravados no banco: calculados na tela e mesclados com a tabela `holidays` (nada inserido ou alterado).
+- Calendário anual filtra eventos pelo texto `YYYY-MM-DD` (antes, `new Date` podia jogar eventos de 1º de janeiro para o ano anterior).
